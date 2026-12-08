@@ -1,0 +1,51 @@
+{
+  "jobs": [
+    {
+      "id": "uptime",
+      "name": {
+        "tr": "Uptime ve yük",
+        "en": "Uptime and load"
+      },
+      "description": {
+        "tr": "Basit bir örnek: her zaman OK döner.",
+        "en": "A simple example: always OK."
+      },
+      "command": "uptime"
+    },
+    {
+      "id": "disk_usage",
+      "name": {
+        "tr": "Disk doluluğu (%90)",
+        "en": "Disk usage (90%)"
+      },
+      "description": {
+        "tr": "Doluluğu %90 ve üzeri olan dosya sistemlerini bulur (/boot hariç).",
+        "en": "Finds file systems that are 90% full or more (except /boot)."
+      },
+      "command": "df -P -x tmpfs -x devtmpfs | awk 'NR>1 && $6 != \"/boot\" && $6 !~ /^\\/boot\\// {u=$5; sub(/%/,\"\",u); print (u+0 >= 90 ? \"DISK_FULL\" : \"ok\"), $6, $5}'",
+      "fail_if": [
+        "DISK_FULL"
+      ]
+    },
+    {
+      "id": "nightly_backup_log",
+      "name": {
+        "tr": "Gece backup logu",
+        "en": "Nightly backup log"
+      },
+      "description": {
+        "tr": "Log dosyasında hata kelimesi varsa FAIL, 'completed' yoksa FAIL.",
+        "en": "FAIL if the log contains an error keyword or lacks 'completed'."
+      },
+      "command": "tail -n 200 /var/log/backup.log",
+      "timeout": 30,
+      "fail_if": [
+        "ERROR",
+        "FATAL"
+      ],
+      "ok_if": [
+        "completed"
+      ]
+    }
+  ]
+}

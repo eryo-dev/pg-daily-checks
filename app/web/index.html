@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB Günlük Kontroller</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/i18n.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1 data-i18n="app_title">DB Günlük Kontroller</h1>
+  <nav>
+    <button data-tab="panel" class="tab active" data-i18n="tab_panel">Panel</button>
+    <button data-tab="servers" class="tab" data-i18n="tab_servers">Sunucular</button>
+    <button data-tab="jobs" class="tab" data-i18n="tab_jobs">Jobs</button>
+    <button data-tab="history" class="tab" data-i18n="tab_history">Geçmiş</button>
+  </nav>
+  <label class="lang"><span data-i18n="language">Dil</span>
+    <select id="lang-select"><option value="tr">TR</option><option value="en">EN</option></select>
+  </label>
+</header>
+
+<main>
+  <section id="tab-panel">
+    <p id="jobs-banner" class="banner" hidden></p>
+    <div class="toolbar">
+      <div id="tag-filter" class="tags"></div>
+      <span id="run-info" class="muted"></span>
+      <button id="run-selected" data-i18n="run_selected">Seçilileri çalıştır</button>
+      <button id="run-all" class="primary" data-i18n="run_all">Tümünü çalıştır</button>
+    </div>
+    <div class="split">
+      <div class="table-wrap"><table id="grid"></table></div>
+      <aside id="detail" hidden>
+        <div class="detail-head">
+          <div><h2 id="detail-title"></h2><div id="detail-sub" class="muted"></div></div>
+          <button id="detail-close" data-i18n-title="close">✕</button>
+        </div>
+        <div id="detail-body"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-servers" hidden>
+    <form id="cred-form" class="cred">
+      <strong data-i18n="ssh_password">SSH şifresi:</strong>
+      <span id="cred-status" class="muted"></span>
+      <input id="cred-password" type="password" autocomplete="off" data-i18n-ph="cred_placeholder">
+      <button type="submit" data-i18n="save">Kaydet</button>
+      <button type="button" id="cred-clear" class="danger" data-i18n="delete">Sil</button>
+      <span class="muted" data-i18n="cred_note"></span>
+    </form>
+    <div class="toolbar">
+      <button id="server-new" class="primary" data-i18n="add_server">Sunucu ekle</button>
+      <button id="config-export" data-i18n="export">Dışa aktar</button>
+      <label class="button"><span data-i18n="import">İçe aktar</span><input id="config-import" type="file" accept="application/json" hidden></label>
+    </div>
+    <div class="split">
+      <div class="table-wrap"><table id="server-list"></table></div>
+      <form id="server-form" hidden>
+        <h2 id="form-title"></h2>
+        <label><span data-i18n="f_name">Ad</span> <input name="name" required></label>
+        <label><span data-i18n="f_host">Host</span> <input name="host" required></label>
+        <label><span data-i18n="f_port">Port</span> <input name="port" type="number" value="22" min="1" max="65535"></label>
+        <label><span data-i18n="f_user">SSH kullanıcısı</span> <input name="ssh_user" value="postgres" required></label>
+        <label><span data-i18n="f_key">SSH key yolu</span> <input name="key_path" data-i18n-ph="f_key_ph"></label>
+        <label><span data-i18n="f_tags">Etiketler</span> <input name="tags" data-i18n-ph="f_tags_ph"></label>
+        <h3 data-i18n="builtin_checks">Kontroller</h3>
+        <div id="form-checks"></div>
+        <h3 data-i18n="jobs">Jobs</h3>
+        <div id="form-jobs"></div>
+        <div id="form-suggestions-wrap">
+          <h3 data-i18n="suggestions">Önerilen job'lar</h3>
+          <div id="form-suggestions"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary" data-i18n="save">Kaydet</button>
+          <button type="button" id="server-test" data-i18n="test_conn">Bağlantıyı test et</button>
+          <button type="button" id="server-delete" class="danger" data-i18n="delete">Sil</button>
+        </div>
+        <p id="form-msg"></p>
+        <pre id="form-hint" hidden></pre>
+        <div id="pw-allow" hidden>
+          <input id="pw-allow-input" type="password" autocomplete="off" data-i18n-ph="pw_allow_ph">
+          <button type="button" id="pw-allow-btn" class="primary" data-i18n="pw_allow_btn"></button>
+        </div>
+        <div id="hostkey" hidden>
+          <p data-i18n="hostkey_missing"></p>
+          <pre id="hostkey-fp"></pre>
+          <p data-i18n="hostkey_verify"></p>
+          <button type="button" id="hostkey-trust" class="primary" data-i18n="trust">Güven ve ekle</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-jobs" hidden>
+    <p data-i18n="jobs_intro"></p>
+    <div class="toolbar">
+      <span data-i18n="jobs_file"></span> <code id="jobs-path"></code>
+      <button id="jobs-reload" data-i18n="reload">Yeniden yükle</button>
+    </div>
+    <p class="muted" data-i18n="jobs_example"></p>
+    <p id="jobs-error" class="err" hidden></p>
+    <div id="jobs-list"></div>
+    <h2 data-i18n="suggestions">Önerilen job'lar</h2>
+    <p class="muted" data-i18n="sugg_intro"></p>
+    <label class="inline"><input type="checkbox" id="sugg-toggle"> <span data-i18n="sugg_toggle"></span></label>
+    <div id="jobs-templates"></div>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="table-wrap"><table id="history"></table></div>
+  </section>
+</main>
+</body>
+</html>
